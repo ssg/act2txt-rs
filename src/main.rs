@@ -35,7 +35,7 @@ fn main() -> Result<(), anyhow::Error> {
         .inspect_err(|_| error!("Could not open input file: {:?}", args.input_filename))?;
 
     let palette = act::Palette::read(&mut in_file, args.all)
-        .inspect_err(|e| error!("{}: {}", e.to_string(), args.input_filename.display()))?;
+        .inspect_err(|e| error!("{}: {}", e, args.input_filename.display()))?;
 
     // check if any bytes remaining after reading
     if in_file.read(&mut [0; 1]).is_ok() {
