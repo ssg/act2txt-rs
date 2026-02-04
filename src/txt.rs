@@ -8,7 +8,7 @@ impl Palette {
         writeln!(output, "; Created by act2txt v{} - https://github.com/ssg/act2txt-rs", env!("CARGO_PKG_VERSION"))?;
         writeln!(output, "; Number of colors = {}", self.colors.len())?;
         if let Some(index) = &self.transparent_index {
-            writeln!(output, "; ACT transparent color index = {}", index)?;
+            writeln!(output, "; ACT transparent color index = {index}")?;
         }
         for color in &self.colors {
             writeln!(output, "{:02X}{:02X}{:02X}", color.red, color.green, color.blue)?;

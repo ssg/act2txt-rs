@@ -4,7 +4,7 @@ use std::io::Read;
 use palette::Srgb;
 
 pub const MAX_COLOR_BUFFER_LENGTH: usize = 768;
-pub const MAX_COLORS: usize = 256;
+pub const MAX_COLORS: u16 = 256;
 pub const EXTRA_DATA_SIZE: usize = 4;
 
 #[derive(Debug)]
@@ -22,8 +22,8 @@ pub enum ReadError {
 impl core::fmt::Display for ReadError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", match self {
-            ReadError::InvalidFileLength => "Invalid file length",
-            ReadError::IoError(_) => "I/O error",
+            Self::InvalidFileLength => "Invalid file length",
+            Self::IoError(_) => "I/O error",
         })
     }
 }
@@ -35,20 +35,20 @@ impl core::error::Error for ReadError {
     
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            ReadError::InvalidFileLength => None,
-            ReadError::IoError(err) => Some(err),
+            Self::InvalidFileLength => None,
+            Self::IoError(err) => Some(err),
         }
     }
 }
 
 impl From<std::io::Error> for ReadError {
     fn from(err: std::io::Error) -> Self {
-        ReadError::IoError(err)
+        Self::IoError(err)
     }
 }
 
 impl Palette {
-    pub fn read(reader: &mut impl Read, all: bool) -> Result<Palette, ReadError> {
+    pub fn read(reader: &mut impl Read, all: bool) -> Result<Self, ReadError> {
         let mut buf = [0; MAX_COLOR_BUFFER_LENGTH];
         reader
             .read_exact(&mut buf)
@@ -57,21 +57,21 @@ impl Palette {
         let (transparent_index, num_colors) = read_extra_data(reader, all);
         let colors = buf
             .chunks_exact(3)
-            .take(num_colors)
+            .take(num_colors as usize)
             .map(|chunk| Srgb::new(chunk[0], chunk[1], chunk[2]))
             .collect();
 
-        Ok(Palette { colors, transparent_index })
+        Ok(Self { colors, transparent_index })
     }
 }
 
-fn read_extra_data(reader: &mut (impl Read + ?Sized), all: bool) -> (Option<u16>, usize) {
+fn read_extra_data(reader: &mut (impl Read + ?Sized), all: bool) -> (Option<u16>, u16) {
     let mut extra_buf = [0; EXTRA_DATA_SIZE];
     let mut transparent_index = None;
     let mut num_colors = MAX_COLORS;
     if reader.read_exact(&mut extra_buf).is_ok() {
         if !all {
-            num_colors = u16::from_le_bytes([extra_buf[0], extra_buf[1]]) as usize;
+            num_colors = u16::from_le_bytes([extra_buf[0], extra_buf[1]]);
         }
         transparent_index = Some(u16::from_le_bytes([extra_buf[2], extra_buf[3]]));
     }

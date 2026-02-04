@@ -32,7 +32,7 @@ fn main() -> Result<(), anyhow::Error> {
     let args = Params::parse();
 
     let mut in_file = File::open(&args.input_filename)
-        .inspect_err(|_| error!("Could not open input file: {:?}", args.input_filename))?;
+        .inspect_err(|_| error!("Could not open input file: {}", args.input_filename.display()))?;
 
     let palette = act::Palette::read(&mut in_file, args.all)
         .inspect_err(|e| error!("{}: {}", e, args.input_filename.display()))?;
@@ -46,7 +46,7 @@ fn main() -> Result<(), anyhow::Error> {
     }
 
     if let Some(index) = palette.transparent_index {
-        if index > act::MAX_COLORS as u16 {
+        if index > act::MAX_COLORS {
             warn!(
                 "Transparent color index ({}) is too large, possibly an invalid ACT file: {}",
                 index,
@@ -61,10 +61,10 @@ fn main() -> Result<(), anyhow::Error> {
         File::create_new(&args.output_filename)
     };
     let mut out_file = result
-        .inspect_err(|_| error!("Could not create output file: {:?}", args.output_filename))?;
+        .inspect_err(|_| error!("Could not create output file: {}", args.output_filename.display()))?;
 
     palette.write_pdn_txt(&mut out_file)
-        .inspect_err(|_| error!("Could not write palette to output file: {:?}", args.output_filename))?;
+        .inspect_err(|_| error!("Could not write palette to output file: {}", args.output_filename.display()))?;
 
     Ok(())
 }
