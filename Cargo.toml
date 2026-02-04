@@ -16,5 +16,3 @@ palette = "0.7.6"
 
 [lints.clippy]
 pedantic = "warn"
-nursery = "warn"
-
